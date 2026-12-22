@@ -192,6 +192,12 @@ namespace SabberStoneCore.CardSets.Standard
 				{
 					c[GameTag.MAXRESOURCES] = 11;
 					c[GameTag.MAXHANDSIZE] = 11;
+					// Crystals above the new maximum are lost (the maximum can be 15 with Ysera, Emerald Aspect).
+					if (c.BaseMana > 11)
+					{
+						c.BaseMana = 11;
+						c.UsedMana = Math.Min(c.UsedMana, c.BaseMana);
+					}
 				})
 			});
 		}
