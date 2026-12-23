@@ -197,11 +197,7 @@ namespace SabberStoneCore.Tasks
 					Controller controller = p[0].Controller;
 					if (controller != null)
 					{
-						int spent = controller.RemainingMana;
-						controller.UsedMana =
-							controller.BaseMana
-							+ controller.TemporaryMana
-							- controller.OverloadLocked;
+						int spent = controller.UseAllMana();
 						SabberStoneCore.Actions.Generic.NotifyManaSpent(controller, p[0], spent);
 					}
 					return null;

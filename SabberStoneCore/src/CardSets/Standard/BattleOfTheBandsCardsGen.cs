@@ -92,8 +92,7 @@ namespace SabberStoneCore.CardSets.Standard
             });
             cards["EDR_520"] = Effect((g, c, s, t, st) =>
             {
-                int mana = c.RemainingMana;
-                c.UsedMana += mana;
+                int mana = c.UseAllMana();
                 c.TotalManaSpentThisGame += mana;
                 Generic.NotifyManaSpent(c, (IPlayable)s, mana);
                 new CastRandomSpellTask(card => card.Cost == mana && !card.IsQuest && Cards.CanGenerate(card)).Process(g, c, s, null, st);

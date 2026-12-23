@@ -94,7 +94,7 @@ namespace SabberStoneCore.CardSets.Standard
 						if (golem != null)
 							golems.Add(golem);
 					}
-					c.UsedMana = c.BaseMana + c.TemporaryMana - c.OverloadLocked;
+					c.UseAllMana();
 					Generic.NotifyManaSpent(c, (IPlayable)s, spent);
 					if (spent > 0)
 						for (int i = golems.Count - 1; i >= 0; i--)

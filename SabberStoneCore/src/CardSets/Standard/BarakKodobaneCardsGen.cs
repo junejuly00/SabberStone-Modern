@@ -452,8 +452,7 @@ namespace SabberStoneCore.CardSets.Standard
             {
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
-                    int spent = c.RemainingMana;
-                    c.UsedMana += spent;
+                    int spent = c.UseAllMana();
                     c.TotalManaSpentThisGame += spent;
                     Generic.NotifyManaSpent(c, (IPlayable)s, spent);
                     Summon(g, c, s, RandomCard(g, p => IsMinion(p) && p.Cost == spent));

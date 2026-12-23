@@ -52,8 +52,7 @@ namespace SabberStoneCore.CardSets.Standard
 		/// <summary>Forbidden Fruit: spend all the Mana left; returns the amount.</summary>
 		private static int SpendAllMana(Controller c, IEntity s)
 		{
-			int spent = c.RemainingMana;
-			c.UsedMana = c.BaseMana + c.TemporaryMana - c.OverloadLocked;
+			int spent = c.UseAllMana();
 			Generic.NotifyManaSpent(c, (IPlayable)s, spent);
 			return spent;
 		}

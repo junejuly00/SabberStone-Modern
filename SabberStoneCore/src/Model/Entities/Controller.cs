@@ -165,7 +165,19 @@ namespace SabberStoneCore.Model.Entities
 		/// <summary>
 		/// The amount of mana available to actually use after calculating all resource factors.
 		/// </summary>
-		public int RemainingMana => BaseMana + TemporaryMana - (UsedMana + OverloadLocked);
+		/// <remarks>
+		/// Locked or used crystals beyond the ones the player has leave 0 mana, not a debt that temporary mana must repay.
+		/// </remarks>
+		public int RemainingMana => Math.Max(0, BaseMana - UsedMana - OverloadLocked) + TemporaryMana;
+
+		/// <summary>Uses up all remaining mana, temporary mana included. Returns the amount.</summary>
+		internal int UseAllMana()
+		{
+			int spent = RemainingMana;
+			UsedMana += spent - TemporaryMana;
+			TemporaryMana = 0;
+			return spent;
+		}
 
 		/// <summary>
 		/// Returns true if this player has a dragon in his hand.
