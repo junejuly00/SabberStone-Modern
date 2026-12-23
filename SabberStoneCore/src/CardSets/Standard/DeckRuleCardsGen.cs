@@ -49,7 +49,8 @@ namespace SabberStoneCore.CardSets.Standard
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{
 					while (!c.HandZone.IsFull && c.DeckZone.Count > 0)
-						Generic.Draw(c);
+						if (Generic.Draw(c) == null) // nothing is drawn once a hero is dying
+							break;
 				})
 			});
 			cards["JAIL_430e1"] = new CardDef();

@@ -303,7 +303,7 @@ namespace SabberStoneCore.Tasks
 					}
 				}
 
-				for (int i = 0; i < space; ++i)
+				for (int i = 0; i < space && !c.HandZone.IsFull; ++i)
 				{
 					var tags = new EntityData
 					{

@@ -151,7 +151,8 @@ namespace SabberStoneCore.CardSets.Standard
                     if (picked == null)
                         return;
                     foreach (IPlayable card in c2.DeckZone.Where(p => p.Card.Id == picked.Card.Id).ToArray())
-                        Generic.Draw(c2, card);
+                        if (card.Zone == c2.DeckZone) // an earlier Casts When Drawn copy may have drawn it
+                            Generic.Draw(c2, card);
                 });
         }
 

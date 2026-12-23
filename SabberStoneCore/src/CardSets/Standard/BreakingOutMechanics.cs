@@ -54,7 +54,8 @@ namespace SabberStoneCore.CardSets.Standard
 
 		internal static Minion Summon(Game g, Controller c, IEntity source, Card card)
 		{
-			if (card == null || c.BoardZone.IsFull)
+			// a draw trigger (Shenanigans, YOP_017) can turn the drawn minion into a spell
+			if (card == null || card.Type != CardType.MINION || c.BoardZone.IsFull)
 				return null;
 			var minion = (Minion)Entity.FromCard(c, card, new EntityData
 			{

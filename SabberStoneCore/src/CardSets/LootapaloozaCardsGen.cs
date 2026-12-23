@@ -3797,8 +3797,8 @@ namespace SabberStoneCore.CardSets
 						if (drawed == null) return null;
 						Controller c = drawed.Controller;
 						Card card = drawed.Card;
-						int space = drawed.Controller.HandZone.FreeSpace;
-						for (int i = 0; i < space; i++)
+						// a trigger on added cards (Proto-Pandaren) can take slots while the hand is filled
+						while (!c.HandZone.IsFull)
 						{
 							IPlayable copied = Entity.FromCard(c, card);
 							copied[GameTag.DISPLAYED_CREATOR] = drawed.Id;

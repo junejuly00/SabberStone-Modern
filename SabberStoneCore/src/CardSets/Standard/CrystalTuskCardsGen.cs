@@ -167,7 +167,8 @@ namespace SabberStoneCore.CardSets.Standard
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{
 					while (c.HandZone.Count < 3 && c.DeckZone.Count > 0)
-						Generic.Draw(c);
+						if (Generic.Draw(c) == null) // nothing is drawn once a hero is dying
+							break;
 				})
 			});
 

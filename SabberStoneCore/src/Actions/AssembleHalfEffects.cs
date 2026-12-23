@@ -1297,7 +1297,8 @@ namespace SabberStoneCore.Actions
 			return new CustomTask((game, controller, source, target, stack) =>
 			{
 				while (controller.HandZone.Count < size && controller.DeckZone.Count > 0)
-					Generic.Draw(controller, controller.DeckZone[0]);
+					if (Generic.Draw(controller, controller.DeckZone[0]) == null) // nothing is drawn once a hero is dying
+						break;
 			});
 		}
 

@@ -225,9 +225,9 @@ namespace SabberStoneCore.CardSets.Standard
                 }),
                 DeathrattleTask = new CustomTask((g, c, s, t, st) =>
                 {
-                    if (!g.IdEntityDic.TryGetValue(s[NemsyDemon], out IPlayable demon) || demon.Zone != c.HandZone || c.BoardZone.IsFull) return;
+                    if (!g.IdEntityDic.TryGetValue(s[NemsyDemon], out IPlayable drawn) || !(drawn is Minion demon) || demon.Zone != c.HandZone || c.BoardZone.IsFull) return;
                     c.HandZone.Remove(demon);
-                    Generic.SummonBlock(g, (Minion)demon, -1, s);
+                    Generic.SummonBlock(g, demon, -1, s);
                     M63.AddToHand(c, s, s.Card);
                 })
             });

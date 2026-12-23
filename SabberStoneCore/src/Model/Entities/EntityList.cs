@@ -91,7 +91,7 @@ namespace SabberStoneCore.Model.Entities
 
 		public bool TryGetValue(int key, out IPlayable value)
 		{
-			value = _list[key];
+			value = (uint)key < (uint)_list.Length ? _list[key] : null;
 			return value != null;
 		}
 

@@ -288,6 +288,16 @@ namespace SabberStoneCore.Model.Entities
 			return instance;
 		}
 
+		/// <summary>Takes over what <paramref name="other"/> stored (script tags, captured card), keeping this entity's own tags.</summary>
+		internal void CopyStoredData(Enchantment other)
+		{
+			foreach (KeyValuePair<GameTag, int> tag in other._tags)
+				if (!_tags.ContainsKey(tag.Key))
+					_tags[tag.Key] = tag.Value;
+			_capturedCard = other._capturedCard;
+			CapturedDeathrattleCard = other.CapturedDeathrattleCard;
+		}
+
 		public Enchantment Clone(in Controller controller)
 		{
 			if (controller.Game.IdEntityDic.ContainsKey(Id))

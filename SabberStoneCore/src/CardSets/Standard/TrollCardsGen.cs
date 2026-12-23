@@ -1019,7 +1019,8 @@ namespace SabberStoneCore.CardSets.Standard
 						Controller c = stack[0].Controller;
 						int count = c.HandZone.FreeSpace;
 						for (int i = 0; i < stack.Count && i < count; i++)
-							Generic.Draw(c, stack[i]);
+							if (stack[i].Zone == c.DeckZone)
+								Generic.Draw(c, stack[i]);
 						return stack;
 					}))
 			}));

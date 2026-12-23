@@ -144,7 +144,8 @@ namespace SabberStoneCore.CardSets.Standard
 					List<IPlayable> mechs = c.DeckZone.Take(5)
 						.Where(p => p is Minion m && m.IsRace(Race.MECHANICAL)).ToList();
 					foreach (IPlayable mech in mechs)
-						Generic.Draw(c, mech);
+						if (mech.Zone == c.DeckZone)
+							Generic.Draw(c, mech);
 					c.DeckZone.Shuffle();
 				})
 			});

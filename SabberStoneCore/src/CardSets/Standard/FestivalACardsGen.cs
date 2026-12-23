@@ -353,8 +353,12 @@ namespace SabberStoneCore.CardSets.Standard
 
 			public void Update()
 			{
-				var creator = (Minion)_link.Creator;
-				var target = (Minion)_link.Target;
+				// Remornia (REV_316) carries her enchantments over when she becomes a weapon: the link ends there.
+				if (!(_link.Creator is Minion creator) || !(_link.Target is Minion target))
+				{
+					_link.Remove();
+					return;
+				}
 				if (creator.IsSilenced || creator.Card.AssetId != _link.ScriptTag1 ||
 					(creator.Zone != null && creator.Zone != creator.Controller.BoardZone) ||
 					(target.Zone != null && target.Zone != target.Controller.BoardZone))
@@ -376,8 +380,8 @@ namespace SabberStoneCore.CardSets.Standard
 
 			public void Remove()
 			{
-				if (_applied)
-					_effect?.RemoveAuraFrom((Minion)_link.Target);
+				if (_applied && _link.Target is Minion target)
+					_effect?.RemoveAuraFrom(target);
 				_applied = false;
 				_link.OngoingEffect = null;
 				_link.Game.Auras.Remove(this);

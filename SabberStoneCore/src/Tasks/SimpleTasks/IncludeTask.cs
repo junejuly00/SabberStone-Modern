@@ -321,6 +321,9 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 				case EntityType.OP_HERO:
 					return new[] {c.Opponent.Hero};
 				case EntityType.ENEMIES_NOTARGET:
+					// The target can be friendly (High Abbess Alura casts Swipe on herself): every enemy is hit then.
+					if (target.Controller != c.Opponent)
+						goto case EntityType.ENEMIES;
 					if (target is Hero)
 					{
 						return c.Opponent.BoardZone.GetAll();

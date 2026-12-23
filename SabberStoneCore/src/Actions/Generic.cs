@@ -455,6 +455,12 @@ namespace SabberStoneCore.Actions
 					{
 						m.ResetAttributes();
 						m.NativeTags.Remove(GameTag.SPELLPOWER);
+						// What the old minion stored (Nagaling's spell) means nothing to the new one.
+						if (m.Zone is BoardZone)
+						{
+							m.NativeTags.Remove(GameTag.TAG_SCRIPT_DATA_NUM_1);
+							m.NativeTags.Remove(GameTag.TAG_SCRIPT_DATA_NUM_2);
+						}
 					}
 				}
 

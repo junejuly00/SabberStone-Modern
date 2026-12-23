@@ -57,8 +57,16 @@ namespace SabberStoneCore.Actions
 					quickdrawPlayable.PlayedCost = source.Cost;
 				}
 				CardSets.Standard.CardEventCounters.BeforePay(source);
+				Model.Zones.BoardZone reserved = !(source is Minion) ? null
+					: CardSets.Standard.WhirlingBladesCardsGen.OnEnemySide(source) ? c.Opponent.BoardZone : c.BoardZone;
+				if (reserved != null)
+					reserved.ReservedSlots++;
 				if (!PayPhase.Invoke(c, source))
+				{
+					if (reserved != null)
+						reserved.ReservedSlots--;
 					return false;
+				}
 				CardSets.Standard.ThirdCardsGen.AfterPay(c);
 				CardSets.Standard.HeroesCardsGen.AfterPay(c, source);
 				if (source.Card[GameTag.OUTCAST] > 0)
@@ -100,7 +108,11 @@ namespace SabberStoneCore.Actions
 				bool mirage = handPosition >= 0 && source is Minion &&
 					source.AppliedEnchantments?.Exists(e => e.Card.Id == "WW_337e") == true;
 				if (!RemoveFromZone.Invoke(c, source))
+				{
+					if (reserved != null)
+						reserved.ReservedSlots--;
 					return false;
+				}
 				if (handPosition >= 0)
 				{
 					if (mirage)
@@ -146,6 +158,8 @@ namespace SabberStoneCore.Actions
 				if (temporaryChoiceMarker)
 					source[GameTag.CHOOSE_BOTH] = 1;
 				Trigger.ValidateTriggers(game, source, SequenceType.PlayCard);
+				if (reserved != null)
+					reserved.ReservedSlots--;
 				switch (source)
 				{
 					case Hero hero:

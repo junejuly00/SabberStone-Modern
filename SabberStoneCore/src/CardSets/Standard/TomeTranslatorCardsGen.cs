@@ -39,6 +39,10 @@ namespace SabberStoneCore.CardSets.Standard
 		/// <summary>Tome Translator: own turns started in the hand.</summary>
 		private const GameTag DecipherTurns = (GameTag)103024;
 
+		/// <summary>Mok'Nathal Lion (BT_212e): asset id of the copied Deathrattle, and whether an enchantment carried it.</summary>
+		private const GameTag CopiedDeathrattle = (GameTag)126101;
+		private const GameTag CopiedFromEnchantment = (GameTag)126102;
+
 		/// <summary>Spirit of the Mountain: one quest tag per counted minion type (TypeSeen + race value).</summary>
 		private const int TypeSeen = 103100;
 
@@ -145,13 +149,21 @@ namespace SabberStoneCore.CardSets.Standard
 				{
 					if (!(t is Minion target) || !(s is Minion lion))
 						return;
-					var sources = new List<Card>();
+					var sources = new List<(Card card, Enchantment stored)>();
 					if (target.Card.Power?.DeathrattleTask != null)
-						sources.Add(target.Card);
+						sources.Add((target.Card, null));
 					if (target.AppliedEnchantments != null)
-						sources.AddRange(target.AppliedEnchantments.Where(e => e.Power?.DeathrattleTask != null).Select(e => e.Card));
-					foreach (Card card in sources)
-						M74.Enchant(g, s, lion, "BT_212e", card.AssetId);
+						sources.AddRange(target.AppliedEnchantments.Where(e => e.Power?.DeathrattleTask != null).Select(e => (e.Card, e)));
+					foreach ((Card card, Enchantment stored) in sources)
+					{
+						M74.Enchant(g, s, lion, "BT_212e");
+						Enchantment copy = lion.AppliedEnchantments.Last();
+						// An enchantment's Deathrattle reads what it stored (the minion Carnivorous Cube ate).
+						if (stored != null)
+							copy.CopyStoredData(stored);
+						copy[CopiedDeathrattle] = card.AssetId;
+						copy[CopiedFromEnchantment] = stored != null ? 1 : 0;
+					}
 					if (sources.Count > 0)
 						lion.HasDeathrattle = true;
 				})
@@ -160,9 +172,10 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				DeathrattleTask = new CustomTask((g, c, s, t, st) =>
 				{
-					if (!(t is Enchantment e) || e.ScriptTag1 <= 0)
+					if (!(t is Enchantment e) || e[CopiedDeathrattle] <= 0)
 						return;
-					Cards.FromAssetId(e.ScriptTag1)?.Power?.DeathrattleTask?.Process(g, c, s, null);
+					Cards.FromAssetId(e[CopiedDeathrattle])?.Power?.DeathrattleTask?.Process(g, c, s,
+						e[CopiedFromEnchantment] > 0 ? e : null);
 				})
 			});
 

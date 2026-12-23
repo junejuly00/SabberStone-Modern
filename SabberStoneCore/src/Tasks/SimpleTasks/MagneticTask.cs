@@ -35,6 +35,10 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 				return TaskState.STOP;
 			}
 
+			// Killed before its battlecry (a trigger on the play): nothing to attach.
+			if (s.Zone != s.Controller.BoardZone)
+				return TaskState.STOP;
+
 			Minion t;
 			int pos = s.ZonePosition;
 			if (pos < s.Zone.Count - 1)

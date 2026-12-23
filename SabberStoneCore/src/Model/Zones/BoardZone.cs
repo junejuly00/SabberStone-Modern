@@ -51,7 +51,15 @@ namespace SabberStoneCore.Model.Zones
 			}
 		}
 
-		public override bool IsFull => _count == Game.MAX_MINIONS_ON_BOARD;
+		/// <summary>
+		/// Slots held for a card that is being played: it always lands, so minions summoned while
+		/// its cost is paid only get the remaining slots. Zero outside <see cref="Generic.PlayCardBlock"/>.
+		/// </summary>
+		internal int ReservedSlots { get; set; }
+
+		public override int MaxSize => base.MaxSize - ReservedSlots;
+
+		public override bool IsFull => _count >= MaxSize;
 
 		public override void Add(Minion entity, int zonePosition = -1)
 		{

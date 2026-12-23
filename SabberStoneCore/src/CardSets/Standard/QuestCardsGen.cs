@@ -172,7 +172,8 @@ namespace SabberStoneCore.CardSets.Standard
 				{
 					// no fatigue loop: the draw stops with the deck (unknown on the server)
 					while (!c.HandZone.IsFull && !c.DeckZone.IsEmpty)
-						Generic.Draw(c);
+						if (Generic.Draw(c) == null) // nothing is drawn once a hero is dying
+							break;
 				}),
 				DeathrattleTask = new CustomTask((g, c, s, t, st) =>
 				{
