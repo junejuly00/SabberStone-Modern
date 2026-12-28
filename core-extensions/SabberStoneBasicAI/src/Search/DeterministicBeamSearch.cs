@@ -74,7 +74,7 @@ namespace SabberStoneBasicAI.Search
 				int rolloutIndex = 0;
 				string terminationReason = "completed";
 
-				Game rootClone = request.Game.Clone(resetRandomSeed: false);
+				Game rootClone = request.Game.Clone(resetRandomSeed: false, history: request.Game.History);
 				PolicyObservation rootObs = PolicyObservationFactory.Create(rootClone, playerId);
 				int rootScore = VisibleStateScore.Calculate(rootObs);
 
@@ -161,7 +161,7 @@ namespace SabberStoneBasicAI.Search
 							var newPath = new List<ActionKey>(node.ActionPath) { actionKey };
 							rolloutIndex++;
 
-							Game child = node.Game.Clone(resetRandomSeed: false);
+							Game child = node.Game.Clone(resetRandomSeed: false, history: node.Game.History);
 							child.SetRandomSeed(StableSearchSeed.Derive(request.PolicySeed, newPath, rolloutIndex));
 
 							List<PlayerTask> childOptions = child.ControllerById(playerId)?.Options();
