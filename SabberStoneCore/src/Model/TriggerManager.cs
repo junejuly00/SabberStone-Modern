@@ -11,8 +11,11 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
 #endregion
+using System;
+using System.Linq;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model.Entities;
+using SabberStoneCore.Triggers;
 
 namespace SabberStoneCore.Model
 {
@@ -76,6 +79,58 @@ namespace SabberStoneCore.Model
 	    public event TriggerHandler OverloadTrigger;
 
 	    public event TriggerHandler TradeTrigger;
+
+		/// <summary>
+		/// Cloning activates triggers zone by zone; this restores the order in which the original activated them.
+		/// Handlers that are not triggers (auras) keep their place behind the triggers.
+		/// </summary>
+		internal void SortByActivation()
+		{
+			Sort(ref DealDamageTrigger);
+			Sort(ref DamageTrigger);
+			Sort(ref HealTrigger);
+			Sort(ref OverhealTrigger);
+			Sort(ref HonorableKillTrigger);
+			Sort(ref LoseDivineShield);
+			Sort(ref EndTurnTrigger);
+			Sort(ref TurnStartTrigger);
+			Sort(ref SummonTrigger);
+			Sort(ref AfterSummonTrigger);
+			Sort(ref AttackTrigger);
+			Sort(ref AfterAttackTrigger);
+			Sort(ref DeathTrigger);
+			Sort(ref PlayCardTrigger);
+			Sort(ref AfterPlayCardTrigger);
+			Sort(ref PlayMinionTrigger);
+			Sort(ref AfterPlayMinionTrigger);
+			Sort(ref CastSpellTrigger);
+			Sort(ref AfterCastTrigger);
+			Sort(ref SpellCastResolvedTrigger);
+			Sort(ref ManaSpentTrigger);
+			Sort(ref SecretRevealedTrigger);
+			Sort(ref ZoneTrigger);
+			Sort(ref DiscardTrigger);
+			Sort(ref GameStartTrigger);
+			Sort(ref StartOfGameTrigger);
+			Sort(ref DrawTrigger);
+			Sort(ref TargetTrigger);
+			Sort(ref InspireTrigger);
+			Sort(ref FreezeTrigger);
+			Sort(ref ArmorTrigger);
+			Sort(ref EquipWeaponTrigger);
+			Sort(ref ShuffleIntoDeckTrigger);
+			Sort(ref OverloadTrigger);
+			Sort(ref TradeTrigger);
+		}
+
+		private static void Sort(ref TriggerHandler handlers)
+		{
+			Delegate[] list = handlers?.GetInvocationList();
+			if (list == null || list.Length < 2)
+				return;
+			handlers = (TriggerHandler)Delegate.Combine(list
+				.OrderBy(h => h.Target is Trigger t ? t.ActivationOrder : int.MaxValue).ToArray());
+		}
 
 		public bool HasTargetTrigger => TargetTrigger != null;
 		public bool HasOnSummonTrigger => SummonTrigger != null;

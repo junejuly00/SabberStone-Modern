@@ -118,7 +118,14 @@ namespace SabberStoneCore.Triggers
 		    IsAncillaryTrigger = prototype.IsAncillaryTrigger;
 
 			_processHandler = Process;
+			// A clone keeps the order in which the original's triggers were activated.
+			ActivationOrder = Game.DeferredCloneTriggers != null && prototype.Game != null
+				? prototype.ActivationOrder
+				: Game.NextTriggerOrder;
 	    }
+
+		/// <summary>Triggers of the same event resolve in this order.</summary>
+		internal int ActivationOrder { get; }
 
 		public bool Validated { get; set; }
 

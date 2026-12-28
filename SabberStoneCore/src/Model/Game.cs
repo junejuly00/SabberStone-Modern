@@ -230,6 +230,11 @@ namespace SabberStoneCore.Model
 		public int NextId => _idIndex++;
 
 		private int _oopIndex;
+
+		private int _triggerOrder;
+
+		/// <summary>The activation number of the next trigger.</summary>
+		internal int NextTriggerOrder => _triggerOrder++;
 		/// <summary>Gets the next order of play index.</summary>
 		/// <value>The next oop index.</value>
 		public int NextOop => _oopIndex++;
@@ -462,6 +467,7 @@ namespace SabberStoneCore.Model
 		private void CopyState(Game game, bool resetRandomSeed)
 		{
 			DeferredCloneTriggers = new List<Action>();
+			_triggerOrder = game._triggerOrder;
 			CopyGeneratedCards(game);
 			IdEntityDic = new EntityList(game.IdEntityDic.Count);
 			Auras.Clear();
@@ -485,7 +491,11 @@ namespace SabberStoneCore.Model
 			Player2 = game.Player2.Clone(this);
 			foreach (Action activate in DeferredCloneTriggers)
 				activate();
+			CloneChoiceEntities(game, game.Player1.Choice, Player1);
+			CloneChoiceEntities(game, game.Player2.Choice, Player2);
 			DeferredCloneTriggers = null;
+			TriggerManager.SortByActivation();
+			Triggers.Sort((a, b) => a.ActivationOrder.CompareTo(b.ActivationOrder));
 			if (game._currentPlayer != null)
 				CurrentPlayer = game.CurrentPlayer.Id == 2 ? _players[0] : _players[1];
 
@@ -502,6 +512,16 @@ namespace SabberStoneCore.Model
 
 			SetIndexer(game._idIndex, game._oopIndex);
 			DrawsThisAction = game.DrawsThisAction;
+		}
+
+		/// <summary>A pending choice may refer to entities that are in no zone, so cloning the zones misses them.</summary>
+		private void CloneChoiceEntities(Game game, Choice choice, Controller controller)
+		{
+			for (; choice != null; choice = choice.NextChoice)
+				foreach (int id in new[] { choice.SourceId, choice.LastChoice }
+					         .Concat(choice.Choices ?? new List<int>()).Concat(choice.EntityStack ?? new List<int>()))
+					if (!IdEntityDic.ContainsKey(id) && game.IdEntityDic.TryGetValue(id, out IPlayable missing))
+						missing.Clone(controller);
 		}
 
 		/// <summary>
