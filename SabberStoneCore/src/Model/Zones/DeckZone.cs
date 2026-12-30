@@ -190,6 +190,21 @@ namespace SabberStoneCore.Model.Zones
 			CardSets.Standard.FortuneCardsGen.RefreshFortunes(Controller);
 		}
 
+		/// <summary>Puts the same entities in another order; the last one is drawn first.</summary>
+		internal void SetOrder(IPlayable[] order)
+		{
+			Array.Copy(order, _entities, _count);
+			CardSets.Standard.FortuneCardsGen.RefreshFortunes(Controller);
+		}
+
+		/// <summary>Recomputes the parity flags as if exactly these cards had ever been in the deck.</summary>
+		internal void ResetParity(IEnumerable<Card> cards)
+		{
+			NoEvenCostCards = NoOddCostCards = true;
+			foreach (Card card in cards)
+				CheckParity(card.Cost);
+		}
+
 		private void CheckParity(int cost)
 		{
 			if (!NoEvenCostCards && !NoOddCostCards) return;

@@ -41,6 +41,13 @@ namespace SabberStoneCore.Model
 			Turn = source.Game.Turn;
 		}
 
+		/// <summary>The same play with another source card (see <see cref="HiddenZones"/>).</summary>
+		internal PlayHistoryEntry(in PlayHistoryEntry entry, in Card sourceCard)
+		{
+			this = entry;
+			SourceCard = sourceCard;
+		}
+
 		public PlayHistoryEntry(in Card srcCard)
 		{
 			SourceCard = srcCard;

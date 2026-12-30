@@ -132,7 +132,10 @@ namespace SabberStoneCore.Model.Zones
 
 		public override void ChangeEntity(Spell oldEntity, Spell newEntity)
 		{
-			throw new NotImplementedException();
+			int pos = Array.IndexOf(_entities, oldEntity, 0, _count);
+			if (pos < 0) throw new ZoneException($"ChangeEntity: Can't find {oldEntity} in {this}.");
+			_entities[pos] = newEntity;
+			newEntity.Zone = this;
 		}
 
 		public override IEnumerator<Spell> GetEnumerator()

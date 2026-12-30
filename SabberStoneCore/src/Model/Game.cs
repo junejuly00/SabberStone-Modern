@@ -420,6 +420,21 @@ namespace SabberStoneCore.Model
 			}
 		}
 
+		/// <summary>Drops the deck list this game was set up with. The list itself is shared with other copies.</summary>
+		internal void ForgetConfiguredDeck(Controller player)
+		{
+			if (player == Player1)
+			{
+				_gameConfig.Player1Deck = new List<Card>();
+				_gameConfig.Player1DeckRuleChoices = null;
+			}
+			else
+			{
+				_gameConfig.Player2Deck = new List<Card>();
+				_gameConfig.Player2DeckRuleChoices = null;
+			}
+		}
+
 		/// <summary> A copy constructor. </summary>
 		private Game(Game game, bool logging, bool resetRandomSeed, bool history) : base(null, game)
 		{
