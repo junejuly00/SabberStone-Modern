@@ -35,20 +35,11 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			in IPlayable target, in TaskStack stack = null)
 		{
 			Controller targetController = _opponentDeck ? controller.Opponent : controller;
-			DeckZone deck = targetController.DeckZone;
-
-			int count = deck.Count;
-			if (count == 0)
+			List<int> choiceIds = BottomCards(targetController);
+			if (choiceIds.Count == 0)
 			{
 				State = TaskState.COMPLETE;
 				return State;
-			}
-
-			int choiceCount = Math.Min(3, count);
-			var choiceIds = new List<int>(choiceCount);
-			for (int i = 0; i < choiceCount; i++)
-			{
-				choiceIds.Add(deck[i].Id);
 			}
 
 			var choice = new Choice(controller)
@@ -56,6 +47,7 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 				ChoiceType = ChoiceType.GENERAL,
 				ChoiceAction = ChoiceAction.DREDGE,
 				Choices = choiceIds,
+				DredgesOpponent = _opponentDeck,
 				SourceId = source?.Id ?? controller.Id,
 				AfterChooseTask = _afterDredgeTask
 			};
@@ -74,6 +66,17 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 
 			State = TaskState.COMPLETE;
 			return State;
+		}
+
+		/// <summary>The cards a Dredge offers: up to three from the bottom of the deck.</summary>
+		internal static List<int> BottomCards(Controller owner)
+		{
+			DeckZone deck = owner.DeckZone;
+			int count = Math.Min(3, deck.Count);
+			var ids = new List<int>(count);
+			for (int i = 0; i < count; i++)
+				ids.Add(deck[i].Id);
+			return ids;
 		}
 	}
 }

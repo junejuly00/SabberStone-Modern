@@ -233,6 +233,12 @@ namespace SabberStoneCore.Model
 
 		private int _triggerOrder;
 
+		/// <summary>
+		/// Ids of cards that were transformed before anyone played them, such as Flobbidinous Floop in the hand. The card
+		/// they show when played is not the one that started in the deck.
+		/// </summary>
+		public HashSet<int> TransformedBeforePlay { get; private set; } = new HashSet<int>();
+
 		/// <summary>The activation number of the next trigger.</summary>
 		internal int NextTriggerOrder => _triggerOrder++;
 		/// <summary>Gets the next order of play index.</summary>
@@ -487,6 +493,7 @@ namespace SabberStoneCore.Model
 			IdEntityDic = new EntityList(game.IdEntityDic.Count);
 			Auras.Clear();
 			Triggers.Clear();
+			TransformedBeforePlay = new HashSet<int>(game.TransformedBeforePlay);
 			OneTurnEffects.Clear();
 			OneTurnEffects.AddRange(game.OneTurnEffects);
 			OneTurnEffectEnchantments.Clear();

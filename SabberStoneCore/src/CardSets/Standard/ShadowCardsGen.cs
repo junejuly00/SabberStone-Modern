@@ -132,9 +132,10 @@ namespace SabberStoneCore.CardSets.Standard
 					CoreMechanics.ChooseEntities(c2, ability, targets,
 						new CustomTask((g3, c3, s3, t3, st3) =>
 						{
+							var chosen = (IPlayable)s3;
 							if (t3 is ICharacter target)
-								M72.UseCthunAbility(g3, c3, ability, target);
-							after?.Invoke(g3, c3, ability);
+								M72.UseCthunAbility(g3, c3, chosen, target);
+							after?.Invoke(g3, c3, chosen);
 						}));
 				}));
 		}

@@ -477,9 +477,11 @@ namespace SabberStoneCore.CardSets.Standard
 				.Where(m => !m.ToBeDestroyed && m.Health > 0);
 			M71.ChooseEntities(c, leviathan, victims, new CustomTask((g, c2, s, t, st) =>
 			{
+				if (!(s is Minion thief))
+					return;
 				if (t is Minion victim)
-					Steal(g, leviathan, victim);
-				ChooseSteal(c2, leviathan, left - 1);
+					Steal(g, thief, victim);
+				ChooseSteal(c2, thief, left - 1);
 			}));
 		}
 
@@ -546,7 +548,7 @@ namespace SabberStoneCore.CardSets.Standard
 						P63.Discover(p => p.Type == CardType.MINION && p.Deathrattle, afterPick: new CustomTask((g2, c2, s2, t2, st2) =>
 						{
 							if (t2 is IPlayable picked && picked.Zone is HandZone)
-								Generic.AddEnchantmentBlock(g2, Cards.FromId("TTN_862t1e"), source, picked);
+								Generic.AddEnchantmentBlock(g2, Cards.FromId("TTN_862t1e"), (IPlayable)s2, picked);
 						})).Process(g, c, source, null);
 					else if (ability == 2)
 						foreach (IPlayable p in c.HandZone.Where(p => p.Card.Type == CardType.MINION).ToArray())

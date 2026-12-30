@@ -178,12 +178,13 @@ namespace SabberStoneCore.CardSets.Standard
 				picked.Add(grp[g.Random.Next(grp.Count)]);
 			}
 			g.OnRandomHappened(true);
+			int[] pickedIds = picked.Select(p => p.Id).ToArray();
 			Generic.CreateChoiceCards.Invoke(c, c.Hero, null, ChoiceType.GENERAL, ChoiceAction.STACK,
 				picked.Select(p => p.Card).ToArray(), new Tasks.SimpleTasks.CustomTask((g2, c2, s2, t2, st2) =>
 				{
 					if (!(t2 is IPlayable copy) || !g2.IdEntityDic.TryGetValue(copy[GameTag.LINKED_ENTITY], out IPlayable original))
 						return;
-					foreach (IPlayable other in picked.Where(p => p != original && p.Zone == c2.DeckZone).ToList())
+					foreach (IPlayable other in c2.DeckZone.Where(p => p != original && pickedIds.Contains(p.Id)).ToList())
 						CeaselessCardsGen.RecordDestroyedCard(g2, c2.DeckZone.Remove(other));
 					IPlayable drawn = Generic.Draw(c2, original);
 					if (drawn != null)

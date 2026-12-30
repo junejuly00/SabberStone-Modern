@@ -127,6 +127,19 @@ namespace SabberStoneCore.Model.Entities
 		}
 
 		/// <summary>
+		/// Moves the triggers that listen to <paramref name="replaced"/> to this character: "your hero" is now this one.
+		/// </summary>
+		internal void TakeOverTriggers(Character replaced)
+		{
+			PreDamageTrigger += replaced.PreDamageTrigger;
+			TakeDamageTrigger += replaced.TakeDamageTrigger;
+			AfterAttackTrigger += replaced.AfterAttackTrigger;
+			replaced.PreDamageTrigger = null;
+			replaced.TakeDamageTrigger = null;
+			replaced.AfterAttackTrigger = null;
+		}
+
+		/// <summary>
 		/// Character is dead or destroyed.
 		/// </summary>
 		public bool IsDead => Health <= 0 || ToBeDestroyed;

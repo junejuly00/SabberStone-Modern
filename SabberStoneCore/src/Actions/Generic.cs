@@ -435,6 +435,8 @@ namespace SabberStoneCore.Actions
 				if (p is Minion original && TryReplaceTransformation(original, newCard))
 					return p;
 				newCard = CardSets.Standard.TransferStudentCardsGen.OnBoard(c.Game, newCard);
+				if (!c.Game.Player1.PlayHistory.Concat(c.Game.Player2.PlayHistory).Any(e => e.SourceId == p.Id))
+					c.Game.TransformedBeforePlay.Add(p.Id);
 				bool changedWhirlwind = p.Card.Id == "DAL_742" && p.Zone == c.BoardZone;
 
 				c.Game.Log(LogLevel.VERBOSE, BlockType.TRIGGER, "ChangeEntityBlock",

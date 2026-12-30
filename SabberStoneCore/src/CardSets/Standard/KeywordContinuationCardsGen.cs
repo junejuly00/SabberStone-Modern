@@ -86,13 +86,15 @@ namespace SabberStoneCore.CardSets.Standard
             => new CustomTask((g, c, s, t, st) =>
             {
                 if (t == null) return;
+                // Something else may have drawn the card while the choice was pending (Moonlit Guidance).
+                bool inDeck = t.Zone == c.DeckZone;
                 switch (id)
                 {
                     case "TID_003":
                         if (t.Card.IsRace(Race.MURLOC)) SummonSelected(g, c, s, t, 1, 2, 2);
                         break;
                     case "TID_099":
-                        if (t.Card.Type == CardType.MINION && t.Cost == 1 && t is Minion selected)
+                        if (inDeck && t.Card.Type == CardType.MINION && t.Cost == 1 && t is Minion selected)
                         {
                             // Dredge leaves the selected object in the deck.  Move that
                             // object itself to play so hand/deck enchantments survive.
@@ -128,14 +130,14 @@ namespace SabberStoneCore.CardSets.Standard
                         if (t.Card.Type == CardType.SPELL) Effects.ReduceCost(3).ApplyTo(t);
                         break;
                     case "TSC_642":
-                        if (t.Card.IsRace(Race.MECHANICAL))
+                        if (inDeck && t.Card.IsRace(Race.MECHANICAL))
                         {
                             c.DeckZone.Remove(t);
                             Generic.AddHandPhase.Invoke(c, t);
                         }
                         break;
                     case "TSC_654":
-                        if (t.Cost <= c.RemainingMana)
+                        if (inDeck && t.Cost <= c.RemainingMana)
                         {
                             c.DeckZone.Remove(t);
                             Generic.AddHandPhase.Invoke(c, t);
@@ -965,8 +967,7 @@ namespace SabberStoneCore.CardSets.Standard
                 {
                     TriggerSource = TriggerSource.FRIENDLY,
                     SingleTask = RemoveEnchantmentTask.Task,
-                    RemoveAfterTriggered = true,
-                    IsAncillaryTrigger = true
+                    RemoveAfterTriggered = true
                 }
             });
             cards["WW_403"] = MultiKeywordCardsGen.Targeted(new Power

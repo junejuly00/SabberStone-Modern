@@ -37,6 +37,7 @@ namespace SabberStoneCore.Model
 				throw new ArgumentException($"{card} cannot be a secret.");
 
 			Detach(old);
+			game.TransformedBeforePlay.Remove(old.Id);
 			if (card.ChooseOne)
 				foreach (string option in card.ChooseOneOptions)
 					Entity.FromCard(c, game.ResolveCard(option),

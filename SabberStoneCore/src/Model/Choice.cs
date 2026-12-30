@@ -64,6 +64,7 @@ namespace SabberStoneCore.Model
 			LastChoice = choice.LastChoice;
 			AfterChooseTask = choice.AfterChooseTask;
 			BeforeSummonTask = choice.BeforeSummonTask;
+			DredgesOpponent = choice.DredgesOpponent;
 			if (choice.EntityStack != null)
 				EntityStack = new List<int>(choice.EntityStack);
 			if (choice.NextChoice != null)
@@ -109,6 +110,9 @@ namespace SabberStoneCore.Model
 
 		/// <summary>Effect applied to a chosen minion before it is summoned.</summary>
 		public ISimpleTask BeforeSummonTask { get; set; }
+
+		/// <summary>True for a Dredge that looks at the opponent's deck.</summary>
+		internal bool DredgesOpponent { get; set; }
 
 		/// <summary>Gets or sets the next consecutive choice.</summary>
 		public Choice NextChoice { get; set;}
@@ -157,6 +161,14 @@ namespace SabberStoneCore.Model
 		internal bool TryPopNextChoice(int lastChoice, out Choice nextChoice)
 		{
 			nextChoice = NextChoice;
+			// A queued Dredge looks at the deck when its turn comes: the effect of an earlier one may have taken cards out.
+			while (nextChoice?.ChoiceAction == ChoiceAction.DREDGE)
+			{
+				nextChoice.Choices = DredgeTask.BottomCards(nextChoice.DredgesOpponent ? Controller.Opponent : Controller);
+				if (nextChoice.Choices.Count > 0)
+					break;
+				nextChoice = nextChoice.NextChoice;
+			}
 			if (nextChoice == null)
 				return false;
 			nextChoice.LastChoice = lastChoice;

@@ -390,6 +390,7 @@ namespace SabberStoneCore.Actions
 				hero.HeroPower.Power?.Trigger?.Activate(hero.HeroPower);
 
 				c.Hero = hero;
+				hero.TakeOverTriggers(oldHero);
 				weaponAura?.Activate(weapon);
 				hero.Power?.Trigger?.Activate(hero);
 				if (hero.Card[GameTag.ARMOR] > 0)

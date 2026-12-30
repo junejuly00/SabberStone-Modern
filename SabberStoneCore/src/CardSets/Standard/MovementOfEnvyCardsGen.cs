@@ -236,15 +236,19 @@ namespace SabberStoneCore.CardSets.Standard
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{
 					Func<Card, bool> cheap = p => IsSpell(p) && p.Cost <= 3;
-					DiscoverToHand(g, c, s, cheap, (g2, c2, s2, first) =>
+					DiscoverToHand(g, c, s, cheap, (g2, c2, s2, picked) =>
+					{
+						// The second pick may happen in a clone of the game, so remember the id and not the card itself.
+						int firstId = picked?.Id ?? 0;
 						DiscoverToHand(g2, c2, s2, cheap, (g3, c3, s3, second) =>
 						{
-							if (first == null || second == null)
+							if (second == null || !g3.IdEntityDic.TryGetValue(firstId, out IPlayable first))
 								return;
 							int a = first.Cost, b = second.Cost;
 							Generic.AddEnchantmentBlock(g3, Cards.FromId("RLK_546e"), (IPlayable)s3, first, b);
 							Generic.AddEnchantmentBlock(g3, Cards.FromId("RLK_546e"), (IPlayable)s3, second, a);
-						}));
+						});
+					});
 				})
 			});
 			cards["RLK_546e"] = new CardDef(new Power { Enchant = new Enchant(Effects.SetCost(0)) { UseScriptTag = true } });

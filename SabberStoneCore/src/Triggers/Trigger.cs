@@ -127,6 +127,8 @@ namespace SabberStoneCore.Triggers
 		/// <summary>Triggers of the same event resolve in this order.</summary>
 		internal int ActivationOrder { get; }
 
+		internal bool Removed => _removed;
+
 		public bool Validated { get; set; }
 
 		/// <summary>

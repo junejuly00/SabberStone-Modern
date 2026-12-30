@@ -165,11 +165,12 @@ namespace SabberStoneCore.CardSets.Standard
 					Card[] choices = M64.DiscoverChoices(g, c, p => SpellCostingUpTo4(p) != null);
 					if (choices.Length == 0)
 						return;
+					int minionId = minion.Id;
 					Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.STACK, choices,
 						new CustomTask((g2, c2, s2, t2, st2) =>
 						{
-							if (t2 != null && minion.Zone == c2.BoardZone)
-								M74.Enchant(g2, s2, minion, "TOY_822e", t2.Card.AssetId);
+							if (t2 != null && g2.IdEntityDic.TryGetValue(minionId, out IPlayable chosen) && chosen.Zone == c2.BoardZone)
+								M74.Enchant(g2, s2, chosen, "TOY_822e", t2.Card.AssetId);
 						}));
 				})
 			});
@@ -445,12 +446,13 @@ namespace SabberStoneCore.CardSets.Standard
 						{
 							if (!(t2?.Zone is HandZone))
 								return;
-							IPlayable spell = t2;
+							int spellId = t2.Id;
 							Generic.CreateChoiceCards.Invoke(c2, s2, null, ChoiceType.GENERAL, ChoiceAction.STACK,
 								new[] { Cards.FromId("EDR_517A"), Cards.FromId("EDR_517B") },
 								new CustomTask((g3, c3, s3, t3, st3) =>
 								{
-									if (t3.Card.Id != "EDR_517B" || spell.Zone != c3.HandZone)
+									if (t3.Card.Id != "EDR_517B" || !g3.IdEntityDic.TryGetValue(spellId, out IPlayable spell) ||
+										spell.Zone != c3.HandZone)
 										return;
 									Generic.RemoveFromZone(c3, spell);
 									spell.Controller = c3.Opponent;

@@ -44,7 +44,11 @@ namespace SabberStoneCore.Triggers
 			bool flag = false;
 			for (int i = 0; i < triggers.Length; i++)
 			{
-				triggers[i] = _triggers[i]?.Activate(source, activation, cloning, true);
+				// A part that was used up (Spellburst, Frenzy) must not come back in a clone. Elsewhere a removed trigger
+				// may serve as a prototype: Magnetic takes the trigger off a minion and combines it with another.
+				if (_triggers[i] == null || source.Game.DeferredCloneTriggers != null && _triggers[i].Removed)
+					continue;
+				triggers[i] = _triggers[i].Activate(source, activation, cloning, true);
 				if (triggers[i] != null)
 					flag = true;
 			}
