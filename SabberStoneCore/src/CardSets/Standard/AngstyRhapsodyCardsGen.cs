@@ -42,7 +42,7 @@ namespace SabberStoneCore.CardSets.Standard
 
         private const GameTag RommathUsed = (GameTag)91091;
         private const GameTag TrainingTurn = (GameTag)91088;
-        private const GameTag FireThisTurn = (GameTag)91089, FireTurns = (GameTag)91090;
+        internal const GameTag FireThisTurn = (GameTag)91089, FireTurns = (GameTag)91090;
 
         internal static void FireCast(Controller c, Card spell)
         {

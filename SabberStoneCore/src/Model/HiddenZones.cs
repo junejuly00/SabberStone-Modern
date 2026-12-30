@@ -19,7 +19,8 @@ namespace SabberStoneCore.Model
 	{
 		private const GameTag SideboardOf = GameTag.TAG_SCRIPT_DATA_NUM_2;
 		private const GameTag SpellSchool = GameTag.SPELL_SCHOOL;
-		private const int Holy = 5;
+		private const int Fire = 2, Frost = 3, Holy = 5;
+		private const GameTag OtherClassCardsAdded = (GameTag)90932;
 
 		/// <summary>
 		/// Replaces a card in a hand, a deck or a secret zone by a new entity with the same id and position. Enchantments
@@ -193,24 +194,82 @@ namespace SabberStoneCore.Model
 			c.OpeningHand = c.OpeningHand.Select(p => p.Id == id ? (id, card) : p).ToArray();
 		}
 
-		/// <summary>The player's records of a cast secret name the card; opponents only saw that a secret was cast.</summary>
+		/// <summary>
+		/// The player's records of a cast secret name the card or count its spell school; opponents only saw that a secret
+		/// was cast. Takes the old spell out of every record and enters the new one.
+		/// </summary>
 		private static void RewriteCast(Controller c, IPlayable old, IPlayable now)
 		{
+			int turn = -1, paid = 0;
 			for (int i = 0; i < c.PlayHistory.Count; i++)
 				if (c.PlayHistory[i].SourceId == old.Id)
+				{
+					turn = c.PlayHistory[i].Turn;
+					paid = c.PlayHistory[i].SourceCost;
 					c.PlayHistory[i] = new PlayHistoryEntry(c.PlayHistory[i], now.Card);
-			Swap(c.CardsPlayedThisTurn, card => true);
-			Swap(c.SpellsCastOutsideStartingDeck, card => true);
-			Swap(c.SchoolSpellsCast, card => card[SpellSchool] > 0);
-			Swap(c.HolySpellsCastThisTurn, card => card[SpellSchool] == Holy);
+				}
+			Rename(c.CardsPlayedThisTurn);
+			Rename(c.SpellsCastOutsideStartingDeck);
 
-			void Swap(List<Card> list, Func<Card, bool> belongs)
+			c.HolySpellsCastThisTurn.Remove(old.Card);
+			// Without a play on record the secret may have been put into the zone without a cast.
+			if (c.SchoolSpellsCast.Remove(old.Card)) CountCast(old.Card, -1);
+			if (turn >= 0) CountCast(now.Card, 1);
+
+			void Rename(List<Card> list)
 			{
 				int at = list.LastIndexOf(old.Card);
-				if (at < 0) return;
-				if (belongs(now.Card)) list[at] = now.Card;
-				else list.RemoveAt(at);
+				if (at >= 0) list[at] = now.Card;
 			}
+
+			void CountCast(Card spell, int change)
+			{
+				int school = spell[SpellSchool];
+				if (school <= 0) return;
+				if (change > 0) c.SchoolSpellsCast.Add(spell);
+				SetBit(LightOfTheNewMoonCardsGen.SpellSchoolsCast, school,
+					school <= 7 && c.SchoolSpellsCast.Any(p => p[SpellSchool] == school));
+				if (school == Frost) Set(c, ComplexACardsGen.FrostSpellsCast, c[ComplexACardsGen.FrostSpellsCast] + change);
+				if (school == Holy)
+				{
+					c.NumHolySpellsCast += change;
+					Set(c, SunkenCardsGen.HolyManaPaid, c[SunkenCardsGen.HolyManaPaid] + change * paid);
+					if (change > 0) c.LastHolySpellCastTurn = Math.Max(c.LastHolySpellCastTurn, turn);
+					else if (c.LastHolySpellCastTurn == turn)
+						c.LastHolySpellCastTurn = c.PlayHistory.Where(p => p.SourceCard[SpellSchool] == Holy)
+							.Select(p => p.Turn).DefaultIfEmpty(-1).Max();
+					if (change > 0 && turn == c.Game.Turn) c.HolySpellsCastThisTurn.Add(spell);
+				}
+				if (school == Fire && turn >= 0)
+				{
+					bool cast = c.PlayHistory.Any(p => p.Turn == turn && p.SourceCard[SpellSchool] == Fire);
+					// FireTurns has one bit for each of the last three turns of the player, the latest lowest.
+					int turnsEnded = (c.Game.Turn - turn + 1) / 2;
+					if (turnsEnded == 0) Set(c, AngstyRhapsodyCardsGen.FireThisTurn, cast ? 1 : 0);
+					else if (turnsEnded <= 3) SetBit(AngstyRhapsodyCardsGen.FireTurns, turnsEnded - 1, cast);
+				}
+			}
+
+			void SetBit(GameTag tag, int bit, bool on) => Set(c, tag, on ? c[tag] | 1 << bit : c[tag] & ~(1 << bit));
+		}
+
+		/// <summary>
+		/// Recounts what the engine counted about cards entering the hand, from the cards played so far and the present hand.
+		/// Call it when the hidden cards are in place.
+		/// </summary>
+		public static void RecountHandCards(Controller c)
+		{
+			List<Card> held = c.PlayHistory.Where(p => p.SourceId > 0).GroupBy(p => p.SourceId).Select(p => p.First().SourceCard)
+				.Concat(c.HandZone.Select(p => p.Card)).ToList();
+			Set(c, OtherClassCardsAdded, held.Count(p => !Cards.IsClassOrNeutral(p, c.HeroClass)));
+			Set(c, Controller.NonRogueCardsAdded, held.Count(p => !Cards.IsClassOrNeutral(p, CardClass.ROGUE)));
+			c.NativeTags.Remove(TitansClosingCardsGen.LastSpellDrawTurn);
+		}
+
+		private static void Set(Controller c, GameTag tag, int value)
+		{
+			if (value == 0) c.NativeTags.Remove(tag);
+			else c[tag] = value;
 		}
 	}
 }

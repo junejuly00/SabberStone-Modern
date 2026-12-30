@@ -22,7 +22,7 @@ namespace SabberStoneCore.CardSets.Standard
 	{
 		private const GameTag HodirMinions = (GameTag)92704;
 		private const GameTag JotunActive = (GameTag)92705;
-		private const GameTag LastSpellDrawTurn = (GameTag)92706;
+		internal const GameTag LastSpellDrawTurn = (GameTag)92706;
 		private const GameTag KthirDisguise = (GameTag)92708;
 		private const GameTag KrakenPrey = (GameTag)92709;
 
